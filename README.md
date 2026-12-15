@@ -18,6 +18,30 @@ Human software is organized around menus, ribbons, drop-downs, sliders, and poin
 | Guessing whether output looks right | **Quantitative `inspect`** envelope (bounds, coverage, metrics, warnings, preview) |
 | Custom glue per app | **One trait (`AiEngine`)** → instant CLI, NDJSON pipe, MCP server, and conformance tests |
 
+## Why Zero-GUI Contracts Beat Vision-Based Desktop Agents
+
+Desktop AI tools like **OpenAI Skydive** treat the graphical user interface as an API: they stream live video of the user's screen to a cloud model, infer where buttons are located, and simulate mouse clicks and keystrokes. 
+
+While visually impressive in demos, **driving software through human pixels is an architectural dead end.** GUIs exist to translate machine state into spatial metaphors for human eyes. Forcing an LLM to watch a screen and drag a virtual cursor introduces massive latency, token waste, and fragility.
+
+**AIEP (AI Engine Protocol)** eliminates the visual middleman. Instead of making an AI *look* at an application, AIEP exposes a deterministic, domain-agnostic JSON/MCP contract directly between the model and the underlying software engine.
+
+### Architectural Comparison
+
+| Dimension | Vision / Video-Loop Agents (e.g., Skydive) | AIEP (Zero-GUI Contract) |
+| :--- | :--- | :--- |
+| **Execution Path** | `Engine State → Render Pixels → Video Stream → Cloud VLM → Virtual Mouse/Keyboard → UI Event` | `Model → Structured JSON/MCP Call → Engine State` |
+| **Latency** | Bound by frame capture, network round-trips, UI animations, and cursor physics (seconds to minutes per workflow). | Direct function/state execution (typically milliseconds). |
+| **Compute & Cost** | Requires continuous high-token video/audio streaming to massive frontier cloud models; burns usage quotas rapidly. | Tiny text payloads; runs cleanly on lightweight local models (e.g., Gemma-4 e2b) with zero API cost. |
+| **Determinism & Reliability** | Brittle—window resizing, theme changes, pop-ups, or minor UI updates break spatial coordinates and click targets. | Deterministic—schema-validated payloads succeed or return structured errors regardless of UI layout. |
+| **Privacy & Portability** | Requires full-screen capture permissions and continuous cloud upload; often restricted by OS lock-in or regional compliance blocks. | Local-first and headless; works identically across Linux, macOS, mobile, and server environments without screen access. |
+
+### The Core Thesis
+
+1. **Software is state, not pixels.** An application already knows its internal data structures, commands, and constraints. Rendering that state to a 4K display only to have a vision model reverse-engineer it back into intent wastes orders of magnitude of compute.
+2. **Small local models don't need eyes to be smart.** A 2B–4B parameter model running locally struggles to parse cluttered toolbars in a video stream, but it excels at emitting clean, structured JSON against a well-defined schema.
+3. **Human UI and AI Protocol should be decoupled.** Let the GUI remain clean, minimal, and built for humans—while AIEP gives local agents a direct, high-speed, zero-overhead backplane into the engine.
+
 ---
 
 ## The 5 Universal Modes
